@@ -50,8 +50,7 @@ export function setBadgeCount(count: number) {
 
     switch (process.platform) {
         case "linux":
-            if (count === -1) count = 0;
-            app.setBadgeCount(count);
+            app.setBadgeCount(count === -1 ? 1 : count);
             break;
         case "darwin":
             if (count === 0) {
