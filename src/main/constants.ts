@@ -6,21 +6,13 @@
 
 import { existsSync, mkdirSync, rmSync } from "fs";
 import { tmpdir, userInfo } from "os";
-import { dirname, join } from "path";
+import { join } from "path";
 
 import { app } from "electron";
 
 import { CommandLine } from "./cli";
 
-const equibopDir = dirname(process.execPath);
-
-export const PORTABLE =
-    process.platform === "win32" &&
-    !process.execPath.toLowerCase().endsWith("electron.exe") &&
-    !existsSync(join(equibopDir, "Uninstall Equibop.exe"));
-
-export const DATA_DIR =
-    process.env.EQUICORD_USER_DATA_DIR || (PORTABLE ? join(equibopDir, "Data") : join(app.getPath("userData")));
+export const DATA_DIR = process.env.EQUICORD_USER_DATA_DIR || app.getPath("userData");
 
 // Written by "Reset Equibop". Our data is deleted here on the next start, before anything uses it
 export const RESET_MARKER_FILE = join(DATA_DIR, ".reset-pending");

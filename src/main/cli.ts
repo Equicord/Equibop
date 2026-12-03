@@ -14,6 +14,8 @@ import { IpcCommands, IpcEvents } from "shared/IpcEvents";
 import { parseShortcutCommand, SHORTCUT_ACTIONS } from "shared/utils/keybind";
 import { stripIndent } from "shared/utils/text";
 
+import "./portable";
+
 export let isQueryInstance = false;
 
 type Option = ParseArgsOptionDescriptor & {
