@@ -15,9 +15,9 @@ jobs:
 
         strategy:
             matrix:
-                os: [macos-latest, ubuntu-latest, windows-latest]
+                os: [macos-26-intel, ubuntu-latest, windows-latest]
                 include:
-                    - os: macos-latest
+                    - os: macos-26-intel
                       platform: mac
                     - os: ubuntu-latest
                       platform: linux
