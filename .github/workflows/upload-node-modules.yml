@@ -22,11 +22,11 @@ jobs:
                       platform: linux/arm64
 
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
             - name: Set up QEMU
               if: matrix.arch == 'arm64'
-              uses: docker/setup-qemu-action@v3
+              uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
               with:
                   platforms: linux/arm64
 
@@ -36,7 +36,7 @@ jobs:
 
             - name: Install dependencies (native x64)
               if: matrix.arch == 'x64'
-              uses: oven-sh/setup-bun@v2
+              uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
 
             - name: Install dependencies (native x64)
               if: matrix.arch == 'x64'
