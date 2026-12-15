@@ -1,0 +1,143 @@
+name: Update nixpkgs package
+
+on:
+    release:
+        types:
+            - published
+    workflow_dispatch:
+        inputs:
+            tag:
+                description: "Release tag to update to, defaults to the latest release"
+                required: false
+            push:
+                description: "Open the nixpkgs PR"
+                type: boolean
+                default: false
+
+permissions:
+    contents: read
+
+jobs:
+    prepare:
+        runs-on: ubuntu-latest
+        outputs:
+            version: ${{ steps.resolve.outputs.version }}
+            current: ${{ steps.resolve.outputs.current }}
+            base: ${{ steps.resolve.outputs.base }}
+            skip: ${{ steps.resolve.outputs.skip }}
+        steps:
+            - id: resolve
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+              run: |
+                  if [[ -z "$RELEASE_TAG" ]]; then
+                      RELEASE_TAG=$(gh api repos/Equicord/Equibop/releases/latest --jq .tag_name)
+                  fi
+                  version="${RELEASE_TAG#v}"
+                  if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                      echo "Invalid release tag: $RELEASE_TAG"
+                      exit 1
+                  fi
+
+                  base=$(gh api repos/NixOS/nixpkgs/commits/master --jq .sha)
+                  current=$(gh api "repos/NixOS/nixpkgs/contents/pkgs/by-name/eq/equibop/package.nix?ref=$base" -H "Accept: application/vnd.github.raw" | sed -nE 's/^  version = "(.*)";/\1/p')
+                  open_prs=$(gh pr list --repo NixOS/nixpkgs --state open --search "equibop $version in:title" --json title --jq "[.[] | select(.title | startswith(\"equibop:\") and endswith(\"-> $version\"))] | length")
+
+                  skip=false
+                  if [[ "$(printf '%s\n' "$current" "$version" | sort -V | tail -n 1)" == "$current" ]]; then
+                      echo "nixpkgs already has equibop $current"
+                      skip=true
+                  elif [[ "$open_prs" != 0 ]]; then
+                      echo "A nixpkgs PR for equibop $version is already open"
+                      skip=true
+                  fi
+
+                  {
+                      echo "version=$version"
+                      echo "current=$current"
+                      echo "base=$base"
+                      echo "skip=$skip"
+                  } >> "$GITHUB_OUTPUT"
+
+    aarch64:
+        needs: prepare
+        if: needs.prepare.outputs.skip != 'true'
+        runs-on: ubuntu-24.04-arm
+        outputs:
+            hash: ${{ steps.update.outputs.hash }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  repository: NixOS/nixpkgs
+                  ref: ${{ needs.prepare.outputs.base }}
+                  path: nixpkgs
+                  persist-credentials: false
+
+            - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+            - id: update
+              working-directory: nixpkgs
+              env:
+                  VERSION: ${{ needs.prepare.outputs.version }}
+                  SYSTEM: aarch64-linux
+              run: bash ../.github/workflows/update-nixpkgs.sh
+
+    update:
+        needs:
+            - prepare
+            - aarch64
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  repository: NixOS/nixpkgs
+                  ref: ${{ needs.prepare.outputs.base }}
+                  path: nixpkgs
+                  persist-credentials: false
+
+            - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+            - name: Update package
+              working-directory: nixpkgs
+              env:
+                  VERSION: ${{ needs.prepare.outputs.version }}
+                  SYSTEM: x86_64-linux
+                  AARCH64_HASH: ${{ needs.aarch64.outputs.hash }}
+              run: |
+                  bash ../.github/workflows/update-nixpkgs.sh
+                  sed -i -E "s|^(      aarch64-linux = ).*|\1\"$AARCH64_HASH\";|" pkgs/by-name/eq/equibop/node-modules.nix
+                  git diff
+
+            - name: Build package
+              working-directory: nixpkgs
+              run: nix-build . -A equibop --no-out-link
+
+            - name: Open nixpkgs PR
+              if: github.event_name == 'release' || inputs.push
+              working-directory: nixpkgs
+              env:
+                  GH_TOKEN: ${{ secrets.NIXPKGS_TOKEN }}
+                  VERSION: ${{ needs.prepare.outputs.version }}
+                  CURRENT: ${{ needs.prepare.outputs.current }}
+              run: |
+                  title="equibop: $CURRENT -> $VERSION"
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git commit -am "$title"
+
+                  owner=$(gh api user -q .login)
+                  gh repo sync "$owner/nixpkgs" -b master
+                  git push -f "https://x-access-token:$GH_TOKEN@github.com/$owner/nixpkgs.git" HEAD:equibop-update
+                  pr=$(gh pr list -R NixOS/nixpkgs --head equibop-update --author "$owner" --json number -q '.[0].number')
+                  if [ -n "$pr" ]; then
+                      gh pr edit -R NixOS/nixpkgs "$pr" --title "$title"
+                  else
+                      gh pr create -R NixOS/nixpkgs --base master --head "$owner:equibop-update" --title "$title" --body "Automated update from ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+                  cc @NotAShelf"
+                  fi
