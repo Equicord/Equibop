@@ -62,7 +62,10 @@ const parser = new DOMParser().parseFromString(metaInfo, "text/xml");
 const releaseList = parser.getElementsByTagName("releases")[0];
 
 const existingReleases = Array.from(releaseList.getElementsByTagName("release"));
-if (existingReleases.some(release => release.getAttribute("version") === latestReleaseInformation.name)) {
+// AppStream versions must not have a "v" prefix, so use the tag rather than the release name, which may include it
+const latestVersion = latestReleaseInformation.tag_name.replace(/^v/, "");
+
+if (existingReleases.some(release => release.getAttribute("version") === latestVersion)) {
     console.log("Latest release already added, nothing to be done");
     process.exit(0);
 }
@@ -78,7 +81,7 @@ for (const release of existingReleases) {
 }
 
 const release = parser.createElement("release");
-release.setAttribute("version", latestReleaseInformation.name);
+release.setAttribute("version", latestVersion);
 const date =
     latestReleaseInformation.published_at || latestReleaseInformation.updated_at || latestReleaseInformation.created_at;
 release.setAttribute("date", date.split("T")[0]);
