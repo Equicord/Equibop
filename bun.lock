@@ -28,7 +28,7 @@
         "xml-formatter": "^3.7.1",
       },
       "optionalDependencies": {
-        "@vencord/venmic": "^7.2.5",
+        "@vencord/venmic": "npm:@equicord/equimic@^7.2.5",
       },
     },
     "packages/discord-rpc": {
@@ -46,7 +46,6 @@
     "electron",
     "esbuild",
     "electron-winstaller",
-    "@vencord/venmic",
   ],
   "packages": {
     "@cacheable/memory": ["@cacheable/memory@2.2.0", "", { "dependencies": { "@cacheable/utils": "^2.5.0", "@keyv/bigmap": "^1.3.1", "hookified": "^1.15.1", "keyv": "^5.6.0" } }, "sha512-CTLKqLItRCEixEAewD3/j9DB3/o96gpTPD4eJ1v+DGOlxZRZncRQkGYqqnAGCscYd6RNeXfGeiuCphsPtqyIfQ=="],
@@ -291,7 +290,7 @@
 
     "@vencord/game-detection": ["@vencord/game-detection@0.1.0-alpha.1", "", {}, "sha512-5SqfcX2KEY4deEcKUncaW7t8KgmRF2QrePJM9H5tBiXZYB6k+VWjh/8ypfALBjMfXGRBX34ZXhmcJI/cv3SIcQ=="],
 
-    "@vencord/venmic": ["@vencord/venmic@7.2.5", "", { "dependencies": { "cmake-js": "^7.3.0", "node-addon-api": "^8.0.0", "pkg-prebuilds": "^0.2.1" }, "os": "linux" }, "sha512-8KjxnpF+wVo36eO12XzCoS6T1IduqYFFSf4gtpORVl1+dPuX4b7rfumMSDOVbNpG5iHJSo1wvsr1ZCvZxNH/+g=="],
+    "@vencord/venmic": ["@equicord/equimic@7.2.5", "", { "dependencies": { "cmake-js": "^7.3.0", "node-addon-api": "^8.0.0", "pkg-prebuilds": "^0.2.1" }, "os": "linux", "hasInstallScript": true }, "sha512-5goCFmpN23tmJK3fvrr53OuJnOliesDp4GQ42aYjG1Si+xDyzM0apbGOgeVGNugl4Slm+gUHyNnDjIl59p73MQ=="],
 
     "@xmldom/xmldom": ["@xmldom/xmldom@0.8.15", "", {}, "sha512-/5NV/vDALVFDXgLmfsy9TRCBlKwO2LNBFzpzvb9iIj+jR+eSc6DLYYvVOdivT/jm7MtU6TebYuRmzEOI7w40UA=="],
 
