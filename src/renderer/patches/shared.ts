@@ -4,21 +4,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { Patch } from "@equicord/types/utils/types";
+window.VesktopPatchGlobals ??= {};
 
-window.VesktopPatchGlobals = {};
-
-interface PatchData {
-    patches: Omit<Patch, "plugin">[];
-    [key: string]: any;
-}
-
-export function addPatch<P extends PatchData>(p: P) {
-    const { patches, ...globals } = p;
-
-    for (const patch of patches) {
-        Vencord.Plugins.addPatch(patch, "Equibop", "VesktopPatchGlobals");
-    }
-
+export function registerPatchGlobals(globals: Record<string, any>) {
     Object.assign(VesktopPatchGlobals, globals);
 }

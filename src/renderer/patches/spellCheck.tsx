@@ -15,7 +15,7 @@ import {
 } from "@equicord/types/webpack/common";
 import { useSettings } from "renderer/settings";
 
-import { addPatch } from "./shared";
+import { registerPatchGlobals } from "./shared";
 
 let word: string;
 let corrections: string[];
@@ -26,18 +26,7 @@ const displayNames = new Intl.DisplayNames(["en"], {
 });
 
 // Make spellcheck suggestions work
-addPatch({
-    patches: [
-        {
-            find: ".enableSpellCheck",
-            replacement: {
-                // if (settings?.enableSpellCheck && isDesktop) { DiscordNative.onSpellcheck(openMenu(props)) } else { e.preventDefault(); openMenu(props) }
-                match: /else .{0,20}?(\i)\.preventDefault\(\),(\i\(\i\))(?<=(\i)\??\.enableSpellCheck.+?)/,
-                replace: "else $self.onSlateContext($1, $3?.enableSpellCheck, () => $2)"
-            }
-        }
-    ],
-
+registerPatchGlobals({
     onSlateContext(e: MouseEvent, hasSpellcheck: boolean | undefined, openMenu: () => void) {
         if (!hasSpellcheck) {
             e.preventDefault();

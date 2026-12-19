@@ -7,19 +7,9 @@
 import { Settings } from "renderer/settings";
 import { isMac } from "renderer/utils";
 
-import { addPatch } from "./shared";
+import { registerPatchGlobals } from "./shared";
 
-addPatch({
-    patches: [
-        {
-            find: "platform-web",
-            replacement: {
-                match: '"platform-web"',
-                replace: "$self.getPlatformClass()"
-            }
-        }
-    ],
-
+registerPatchGlobals({
     getPlatformClass() {
         if (Settings.store.nativeTitleBar) return "platform-web";
         return isMac ? "platform-osx" : "platform-win";

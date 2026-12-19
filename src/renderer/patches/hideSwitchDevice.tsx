@@ -4,19 +4,9 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { addPatch } from "./shared";
+import { registerPatchGlobals } from "./shared";
 
-addPatch({
-    patches: [
-        {
-            find: "lastOutputSystemDevice.justChanged",
-            replacement: {
-                match: /\.getState\(\)\.neverShowModal(?=.{0,50}?(\i)\.lastDeviceConnected)/,
-                replace: "$& || $self.shouldIgnoreDevice($1)"
-            }
-        }
-    ],
-
+registerPatchGlobals({
     shouldIgnoreDevice(state: any) {
         return Object.keys(state.lastDeviceConnected ?? {})[0] === "vencord-screen-share";
     }

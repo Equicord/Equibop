@@ -10,7 +10,7 @@ import { currentSettings } from "renderer/components/ScreenSharePicker";
 import { State } from "renderer/settings";
 import { isLinux } from "renderer/utils";
 
-import { addPatch } from "./shared";
+import { registerPatchGlobals } from "./shared";
 
 const logger = new Logger("EquibopStreamFixes");
 
@@ -58,53 +58,7 @@ function applyStreamQuality(conn: any, track: MediaStreamTrack) {
     logger.info("Applied stream quality", { width, height, frameRate, bitrateMax, track: settings });
 }
 
-addPatch({
-    patches: [
-        {
-            // Web MediaEngine connection
-            find: "BaseWebRTCConnection.updateVideoQuality",
-            replacement: [
-                {
-                    // Discord derives quality from the track's constraints, ignoring frame rate and using a fixed bitrate
-                    match: /(setDesktopInput=(\i)=>\{if\(null!=\2\)\{)let.{0,350}?this\.videoQualityManager\.setGoliveQuality\(\{encode:\i,capture:\i,bitrateMax:\i\}\)/,
-                    replace: "$1$self.applyStreamQuality(this,$2.stream.getVideoTracks()[0])"
-                },
-                {
-                    // Changing quality of an ongoing stream, e.g. via the Stream Settings context menu
-                    match: /((\i)=this\.desktopInputPool\.get\((\i)\.desktopDescription\.id\);if\(null==\2\))return;/,
-                    replace: "$1return $self.updateOngoingStream(this,$3);"
-                }
-            ]
-        },
-        {
-            // Video quality manager
-            find: "getDefaultGoliveQuality(){",
-            replacement: {
-                // When viewers want a smaller resolution, Discord lowers the bitrate but keeps encoding at the full
-                // resolution. Lower the encode resolution too, like the native client does
-                match: /(getGoliveQuality\(\i,(\i)\)\{.+?return new \i\(\{encode:)this\.goliveMaxQuality\.encode/,
-                replace: "$1$self.scaleEncodeToSinkWants(this.goliveMaxQuality.encode,$2)"
-            }
-        },
-        {
-            // Stereo stream audio (sending and receiving) and a higher audio bitrate are behind an experiment
-            // Force enable it
-            find: 'push("web_screen_share_audio")',
-            replacement: {
-                match: /\i\.getConfig\(\{location:"RTCConnection"\}\)\.enabled(?=&&\i\.push\("web_screen_share_audio"\))/,
-                replace: "true"
-            }
-        },
-        {
-            // Stream context menu. The Stream Settings submenu is only shown in the native client
-            find: '"stream-settings-audio-enable"',
-            replacement: {
-                match: /\i\.isPlatformEmbedded(?=\?\(0,\i\.jsx\)\(\i\.\i,\{id:"stream-settings")/,
-                replace: "true"
-            }
-        }
-    ],
-
+registerPatchGlobals({
     applyStreamQuality(conn: any, track: MediaStreamTrack) {
         try {
             applyStreamQuality(conn, track);

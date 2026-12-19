@@ -6,19 +6,9 @@
 
 import { Settings } from "renderer/settings";
 
-import { addPatch } from "./shared";
+import { registerPatchGlobals } from "./shared";
 
-addPatch({
-    patches: [
-        {
-            find: ".flashFrame(!0)",
-            replacement: {
-                match: /(\i)&&\i\.\i\.taskbarFlash&&\i\.\i\.flashFrame\(!0\)/,
-                replace: "$self.flashFrame()"
-            }
-        }
-    ],
-
+registerPatchGlobals({
     flashFrame() {
         if (Settings.store.enableTaskbarFlashing) {
             VesktopNative.win.flashFrame(true);

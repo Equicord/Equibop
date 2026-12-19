@@ -4,19 +4,9 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { addPatch } from "./shared";
+import { registerPatchGlobals } from "./shared";
 
-addPatch({
-    patches: [
-        {
-            find: 'setSinkId"in',
-            replacement: {
-                match: /navigator\.mediaDevices\.enumerateDevices\(\)/,
-                replace: "$self.getFilteredDevices()"
-            }
-        }
-    ],
-
+registerPatchGlobals({
     async getFilteredDevices() {
         const original = await navigator.mediaDevices.enumerateDevices();
         return original.filter(x => x.label !== "vencord-screen-share");
