@@ -39,6 +39,6 @@ jobs:
                   git config user.name "github-actions[bot]"
                   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-                  gh release upload "${{ github.event.release.tag_name || steps.latest_tag.outputs.tag }}" dist/org.equicord.equibop.metainfo.xml --clobber
+                  gh release upload "${{ github.event.release.tag_name || steps.latest_tag.outputs.tag }}" dist/org.equicord.equibop.metainfo.xml
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
