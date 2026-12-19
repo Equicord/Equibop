@@ -9,7 +9,7 @@ import { randomUUID } from "crypto";
 import { ipcMain } from "electron";
 import { IpcEvents } from "shared/IpcEvents";
 
-import { mainWin } from "./mainWindow";
+import { isMainWindowSender, mainWin } from "./mainWindow";
 
 const DEFAULT_TIMEOUT_MS = 30000;
 
@@ -69,7 +69,12 @@ export function sendRendererCommand<T = unknown>(
     return promise;
 }
 
-ipcMain.on(IpcEvents.IPC_COMMAND, (_event, { nonce, ok, data }: IpcResponse) => {
+ipcMain.on(IpcEvents.IPC_COMMAND, (event, response: IpcResponse) => {
+    if (!isMainWindowSender(event) || typeof response?.ok !== "boolean") {
+        return;
+    }
+
+    const { nonce, ok, data } = response;
     const resolver = resolvers.get(nonce);
     if (!resolver) {
         console.warn("Received IPC response for unknown or timed-out command:", nonce);

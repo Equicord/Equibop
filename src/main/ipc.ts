@@ -31,7 +31,7 @@ import { autoStart } from "./autoStart";
 import { VENCORD_QUICKCSS_FILE, VENCORD_THEMES_DIR } from "./constants";
 import { AppEvents } from "./events";
 import { getPlatformSpoofInfo } from "./gnuSpoofing";
-import { mainWin, showStartupError } from "./mainWindow";
+import { isMainWindowSender, mainWin, showStartupError } from "./mainWindow";
 import { Settings, State } from "./settings";
 import { enableHardwareAcceleration } from "./startup";
 import { handle, handleSync } from "./utils/ipcWrappers";
@@ -51,7 +51,7 @@ handle(IpcEvents.GET_VESKTOP_RENDERER_CSS, () => readFile(VESKTOP_RENDERER_CSS_P
 
 const showRendererStartupError = once((error: string) => showStartupError(error));
 handle(IpcEvents.RENDERER_STARTUP_ERROR, (event, error: string) => {
-    if (event.sender === mainWin?.webContents && event.senderFrame === event.sender.mainFrame) {
+    if (isMainWindowSender(event)) {
         return showRendererStartupError(error);
     }
 });
