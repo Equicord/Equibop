@@ -16,7 +16,7 @@ export * as Components from "./components";
 
 import { MediaEngineStore, VoiceActions } from "@equicord/types/webpack/common";
 
-import SettingsUi from "./components/settings/Settings";
+import SettingsUi, { SettingsOptions } from "./components/settings/Settings";
 import { VesktopLogger } from "./logger";
 import { Settings } from "./settings";
 export { Settings };
@@ -29,12 +29,23 @@ VesktopLogger.log(`Equibop v${VesktopNative.app.getVersion()}`);
 
 const { customEntries, customSections } = Vencord.Plugins.plugins.Settings as any as typeof SettingsPlugin;
 
-customEntries.push({
+const settingsEntry = {
     key: "equicord_equibop_settings",
     title: "Equibop Settings",
     Component: SettingsUi,
-    Icon: VesktopSettingsIcon
-});
+    Icon: VesktopSettingsIcon,
+    useSearchTerms: () => [
+        ...Object.entries(SettingsOptions).flatMap(([section, options]) => [
+            section,
+            ...options.flatMap(o => (typeof o === "function" || o.invisible?.() ? [] : o.title))
+        ]),
+        "Start With System",
+        "Notification Badge",
+        "Global Keybinds",
+        "User Assets"
+    ]
+};
+customEntries.push(settingsEntry);
 
 customSections.push(() => ({
     section: "EquibopSettings",
